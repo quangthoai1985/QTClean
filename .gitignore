@@ -1,0 +1,21 @@
+# D? li?u th? nghi?m, model v? b?n build kh?ng ??a l?n git
+Test/
+spike/
+models/
+build/
+dist/
+release/
+licenses/*.tmp
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.claude/

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from qtclean import engine
+from qtclean.mask import expand
 from qtclean.pipeline import remove_objects
 
 
@@ -49,3 +50,16 @@ def test_real_model_only_changes_mask():
     out = remove_objects(dirty, m, inpainter, "fast")
     assert np.array_equal(out[~m], dirty[~m])
     assert np.abs(out[m].astype(int) - img[m]).mean() < 25  # vật trắng được thay bằng nền
+
+
+@pytest.mark.skipif(engine.find_model() is None, reason="chưa có model (python tools/get_model.py)")
+def test_real_model_fills_flat_background_when_mask_has_margin():
+    """Mặt nạ trùng khít mép vật làm màu lấp bị tối; app phải nới mặt nạ (mask.MARGIN)."""
+    inpainter = engine.LamaInpainter(engine.find_model())
+    img = np.full((400, 600, 3), 90, np.uint8)
+    obj = np.zeros((400, 600), bool)
+    obj[180:220, 280:320] = True
+    dirty = img.copy()
+    dirty[obj] = 255
+    out = remove_objects(dirty, expand(obj), inpainter, "fast")
+    assert np.abs(out[obj].astype(int) - 90).mean() < 3

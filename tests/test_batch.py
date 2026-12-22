@@ -3,6 +3,7 @@ from PIL import Image
 
 from qtclean.batch import Job, run_batch
 from qtclean.imageio import load_image
+from qtclean.mask import MARGIN
 
 
 def fill_white(rgb, hole):
@@ -57,3 +58,10 @@ def test_batch_stop_keeps_finished_files_only(tmp_path):
                         on_progress=lambda i, n, r: done.append(r),
                         should_stop=lambda: len(done) >= 1)
     assert len(results) == 1 and len(list((tmp_path / "ra").iterdir())) == 1
+
+
+def test_batch_applies_brush_margin(tmp_path):
+    results = run_batch([Job(make(tmp_path / "a.png"), square)], fill_white, tmp_path / "ra")
+    out = load_image(results[0].output)[0]
+    assert out[30, 20 - MARGIN, 0] >= 200       # trong phần nới
+    assert out[30, 20 - MARGIN - 2, 0] == 10    # ngoài phần nới: giữ nguyên

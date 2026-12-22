@@ -45,6 +45,9 @@ Kết quả chưa lưu sẽ mất khi chuyển sang ảnh khác (vùng tô thì 
 - **Cao** (mặc định): chạy model 4 lần mỗi vùng, khoảng 1 giây trên GTX 1660.
 - **Nhanh:** 1 lần, khoảng 0,3 giây. Khác biệt thường khó nhận ra bằng mắt.
 
+Máy chạy bằng CPU chậm hơn nhiều: khoảng 8 giây mỗi vùng ở chế độ Cao, 2 giây ở chế độ Nhanh. Nên chọn
+**Nhanh** khi xử lý nhiều ảnh.
+
 ## Xử lý hàng loạt
 
 **Mỗi ảnh một chỗ:** tô lần lượt từng ảnh (ảnh đã tô có dấu ● trong danh sách), rồi bấm **Xử lý tất cả**.

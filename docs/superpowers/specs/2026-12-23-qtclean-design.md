@@ -1,6 +1,6 @@
 # QTClean - thiết kế app xóa đối tượng nhỏ trong ảnh
 
-Trạng thái: **pipeline đã đo và chốt**; phần giao diện là đề xuất, chờ duyệt. Chưa viết app.
+Trạng thái: **đã duyệt và đã viết app** (bản 0.1.0-beta.1).
 
 ## Mục đích
 
@@ -17,7 +17,7 @@ Xóa vật nhỏ (logo, dấu, chi tiết thừa) bằng brush, trên máy, khô
 | B. Diffusion (SD 1.5 / SDXL) | Không thử: phải tải vài GB, chậm, dễ vẽ thêm vật lạ; vật nhỏ không cần |
 | C. Thuật toán cổ điển | Đã thử Telea, Navier-Stokes, ShiftMap, FSR, biharmonic: nhoè hoặc sai cấu trúc |
 
-## Pipeline đã chốt (`spike/pipeline.py`)
+## Pipeline đã chốt (`qtclean/pipeline.py`)
 
 1. Đọc ảnh, xoay theo EXIF, giữ ICC và DPI. PNG 16-bit: từ chối, không âm thầm hạ xuống 8-bit.
 2. Tách nét brush thành từng vùng (cách nhau dưới khoảng 24 px thì gộp).
@@ -62,12 +62,12 @@ Kênh trong suốt (30 vị trí, sai số alpha trên thang 255): LaMa 8,8; Tel
 - **Thêm hạt nhiễu, chỉnh màu:** không cải thiện PSNR.
 - **Gộp mọi vùng vào một ô:** độ nét còn 0,16 khi hai vùng ở xa nhau.
 
-Số liệu gốc: `Test/results/bench_*.json`. Kết quả trên ảnh thật: `Test/results/final/`.
+Mã đo và số liệu gốc nằm trên máy phát triển (`spike/`, `Test/`), không đưa lên repo vì dùng ảnh riêng.
 
 ## Model và GPU
 
 - `models/lama_fp32.onnx` (Carve/LaMa-ONNX, Apache-2.0) **lỗi trên DirectML**.
-  `spike/make_lama_dml.py` viết lại 144 node MatMul rank-5, tạo `lama_fp32_dml.onnx`:
+  `tools/get_model.py` viết lại 144 node MatMul rank-5, tạo `lama_fp32_dml.onnx`:
   lệch bản gốc tối đa 0,01/255; GTX 1660 mất 0,27 s mỗi ô, CPU mất 2,4 s. App chỉ cần file này.
 - Lần nạp model đầu tiên mất khoảng 10 s: app nạp nền khi khởi động.
 - MI-GAN không dùng trong app.
@@ -80,7 +80,7 @@ Số liệu gốc: `Test/results/bench_*.json`. Kết quả trên ảnh thật: 
 - Pixel trong suốt vẫn mang màu ẩn; phần ngoài nét brush không bị đụng tới.
 - Số đo lấy từ hai ảnh test; loại ảnh khác (ảnh chụp người, chữ) chưa được thử.
 
-## Đề xuất app (chờ duyệt)
+## Thiết kế app (đã duyệt)
 
 - Python 3.14 (3.15 chưa có ONNX Runtime), PySide6, onnxruntime-directml, OpenCV, NumPy, Pillow; đóng gói PyInstaller.
 - Một cửa sổ: danh sách ảnh bên trái; canvas nền caro ở giữa; thanh brush / tẩy / hoàn tác;

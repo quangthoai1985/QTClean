@@ -104,3 +104,22 @@ def test_process_all_with_shared_mask(window, tmp_path):
     assert load_image(tmp_path / "ra" / "a.png")[0][280, 382, 0] >= 245
     assert load_image(tmp_path / "ra" / "b.png")[0][480, 782, 0] >= 245
     assert load_image(tmp_path / "ra" / "b.png")[0][280, 382, 0] == 10
+
+
+def test_overlay_returns_after_switching_image(window, tmp_path):
+    window.add_paths([make(tmp_path / "a.png", (400, 300)), make(tmp_path / "b.png", (400, 300))])
+    stroke(window, (100, 100), (120, 100))
+    window.remove_current()
+    wait(lambda: not window.busy)
+    assert not window.canvas.show_overlay  # đang xem kết quả
+    window.list.setCurrentRow(1)
+    assert window.canvas.show_overlay
+
+
+def test_click_outside_image_keeps_result(window, tmp_path):
+    window.add_paths([make(tmp_path / "a.png", (400, 300))])
+    stroke(window, (100, 100), (120, 100))
+    window.remove_current()
+    wait(lambda: not window.busy)
+    stroke(window, (-60, 150), (-55, 150))  # vùng xám ngoài ảnh
+    assert window.current.result is not None

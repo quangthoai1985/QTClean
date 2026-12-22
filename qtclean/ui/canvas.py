@@ -55,6 +55,7 @@ class Canvas(QWidget):
         self._image = None if image is None else _qimage(image)
         self._mask = mask
         self._last = None
+        self.show_overlay = True
         self.refresh_mask()
         self.fit()
 
@@ -155,16 +156,24 @@ class Canvas(QWidget):
         self._last = (x, y)
         self.update()
 
+    def _on_image(self, point):
+        """Nét brush đặt tại đây có chạm vào ảnh không."""
+        if self._mask is None:
+            return False
+        x, y = self.to_image(point)
+        h, w = self._mask.shape
+        r = self.brush_size / 2
+        return -r < x < w + r and -r < y < h + r
+
     def mousePressEvent(self, event):
         button = event.button()
         if button == Qt.MiddleButton or (button == Qt.LeftButton and self._space):
             self._pan_from = event.position()
-        elif button in (Qt.LeftButton, Qt.RightButton) and self.editable and self._mask is not None:
+        elif button in (Qt.LeftButton, Qt.RightButton) and self.editable and self._on_image(event.position()):
             self._value = button == Qt.LeftButton and not self.erasing
             self.stroke_started.emit()
             self._last = None
             self._draw_to(event.position())
-            self._drawing = True
 
     def mouseMoveEvent(self, event):
         self._cursor = event.position()
